@@ -192,49 +192,52 @@
     }
 
     function applyExcelStyle(ws, headerRowIndex1, headerRowIndex2) {
-        ws['!cols'] = [
-            {wch: 22}, {wch: 18}, {wch: 18},
-            {wch: 17}, {wch: 17}, {wch: 17}, {wch: 17}, {wch: 17}, {wch: 17}, {wch: 17}, {wch: 17}, {wch: 17},
-            {wch: 17}, {wch: 20}
-        ];
+    ws['!cols'] = [
+        {wch: 22}, {wch: 18}, {wch: 18},
+        {wch: 17}, {wch: 17}, {wch: 17}, {wch: 17}, {wch: 17}, {wch: 17}, {wch: 17}, {wch: 17}, {wch: 17},
+        {wch: 28}, {wch: 28}, {wch: 17}
+    ];
 
-        const range = XLSX.utils.decode_range(ws['!ref']);
+    const range = XLSX.utils.decode_range(ws['!ref']);
 
-        for (let R = range.s.r; R <= range.e.r; ++R) {
-            for (let C = range.s.c; C <= range.e.c; ++C) {
-                const cellAddress = XLSX.utils.encode_cell({r: R, c: C});
-                if (!ws[cellAddress]) continue;
+    for (let R = range.s.r; R <= range.e.r; ++R) {
+        for (let C = range.s.c; C <= range.e.c; ++C) {
+            const cellAddress = XLSX.utils.encode_cell({r: R, c: C});
+            if (!ws[cellAddress]) continue;
 
-                let style = {
-                    font: { name: "맑은 고딕", sz: 11 },
-                    alignment: { vertical: "center" },
-                    border: {
-                        top: { style: "thin", color: { rgb: "D3D3D3" } },
-                        bottom: { style: "thin", color: { rgb: "D3D3D3" } },
-                        left: { style: "thin", color: { rgb: "D3D3D3" } },
-                        right: { style: "thin", color: { rgb: "D3D3D3" } }
-                    }
-                };
-
-                if (R === headerRowIndex1 || R === headerRowIndex2) {
-                    style.alignment.horizontal = "center";
-                    style.font.bold = true;
-                    style.fill = { fgColor: { rgb: "F2F2F2" } };
-                } else {
-                    if (C === 0) {
-                        if (R === headerRowIndex1 + 1) style.alignment.horizontal = "center";
-                        else style.alignment.horizontal = "left";
-                    } else if (C === 1 || C === 2 || C === 13) {
-                        style.alignment.horizontal = "center";
-                    } else {
-                        style.alignment.horizontal = "right";
-                    }
+            let style = {
+                font: { name: "맑은 고딕", sz: 11 },
+                alignment: { 
+                    vertical: "center",
+                    wrapText: true
+                },
+                border: {
+                    top: { style: "thin", color: { rgb: "D3D3D3" } },
+                    bottom: { style: "thin", color: { rgb: "D3D3D3" } },
+                    left: { style: "thin", color: { rgb: "D3D3D3" } },
+                    right: { style: "thin", color: { rgb: "D3D3D3" } }
                 }
+            };
 
-                ws[cellAddress].s = style;
+            if (R === headerRowIndex1 || R === headerRowIndex2) {
+                style.alignment.horizontal = "center";
+                style.font.bold = true;
+                style.fill = { fgColor: { rgb: "F2F2F2" } };
+            } else {
+                if (C === 0) {
+                    if (R === headerRowIndex1 + 1) style.alignment.horizontal = "center";
+                    else style.alignment.horizontal = "left";
+                } else if (C === 1 || C === 2 || C === 12) {
+                    style.alignment.horizontal = "center";
+                } else {
+                    style.alignment.horizontal = "right";
+                }
             }
+
+            ws[cellAddress].s = style;
         }
     }
+}
 
     class StreamLogParser {
         constructor(fileName) {
@@ -566,175 +569,209 @@
     }
 
     function buildTopSummary(totalRecords, allGroups) {
-        const recordsToSum = totalRecords.length > 0 ? totalRecords : allGroups;
+    const recordsToSum = totalRecords.length > 0 ? totalRecords : allGroups;
 
-        let sumProfit = 0;
-        let sumLossAmount = 0;
-        let sumFee = 0;
-        let sumRealized = 0;
-        let sumUnrealized = 0;
-        let sumNetProfit = 0;
-        let sumWinCount = 0;
-        let sumLossCount = 0;
+    let sumProfit = 0;
+    let sumLossAmount = 0;
+    let sumFee = 0;
+    let sumRealized = 0;
+    let sumUnrealized = 0;
+    let sumNetProfit = 0;
+    let sumWinCount = 0;
+    let sumLossCount = 0;
 
-        let minStartDate = "";
-        let maxEndDate = "";
+    let minStartDate = "";
+    let maxEndDate = "";
 
-        recordsToSum.forEach(r => {
-            sumProfit += (r.raw_profit || 0);
-            sumLossAmount += (r.calc_loss_amount || 0);
-            sumFee += (r.raw_fee || 0);
-            sumRealized += (r.calc_realized_pnl || 0);
-            sumUnrealized += (r.calc_unrealized_pnl || 0);
-            sumNetProfit += (r.calc_net_profit || 0);
-            sumWinCount += (r.raw_win_count || 0);
-            sumLossCount += (r.raw_loss_count || 0);
+    recordsToSum.forEach(r => {
+        sumProfit += (r.raw_profit || 0);
+        sumLossAmount += (r.calc_loss_amount || 0);
+        sumFee += (r.raw_fee || 0);
+        sumRealized += (r.calc_realized_pnl || 0);
+        sumUnrealized += (r.calc_unrealized_pnl || 0);
+        sumNetProfit += (r.calc_net_profit || 0);
+        sumWinCount += (r.raw_win_count || 0);
+        sumLossCount += (r.raw_loss_count || 0);
 
-            if (r.StartDate) {
-                if (!minStartDate || r.StartDate < minStartDate) minStartDate = r.StartDate;
-            }
-
-            if (r.EndDate) {
-                if (!maxEndDate || r.EndDate > maxEndDate) maxEndDate = r.EndDate;
-            }
-        });
-
-        let totalGroupCount = 0;
-
-        if (totalRecords.length > 0) {
-            totalRecords.forEach(t => {
-                totalGroupCount += (t.TotalGroups || 0);
-            });
-
-            if (totalGroupCount === 0) {
-                totalGroupCount = allGroups.length;
-            }
-        } else {
-            totalGroupCount = allGroups.length;
+        if (r.StartDate) {
+            if (!minStartDate || r.StartDate < minStartDate) minStartDate = r.StartDate;
         }
 
-        // 상단 MDD는 반드시 "백테스팅 합산 결과"에 있는 MDD를 사용한다.
-        // 합산 결과가 여러 개면 가장 낮은 MDD 값을 선택한다.
-        const totalMdd = findWorstMdd(totalRecords);
+        if (r.EndDate) {
+            if (!maxEndDate || r.EndDate > maxEndDate) maxEndDate = r.EndDate;
+        }
+    });
 
-        return {
-            totalGroupCount,
-            minStartDate,
-            maxEndDate,
-            sumProfit,
-            sumLossAmount,
-            sumFee,
-            sumRealized,
-            sumUnrealized,
-            sumNetProfit,
-            sumWinCount,
-            sumLossCount,
-            totalWinRate: calculateWinRate(sumWinCount, sumLossCount),
-            mddValue: totalMdd.value,
-            mddTime: totalMdd.time
-        };
+    let totalGroupCount = 0;
+
+    if (totalRecords.length > 0) {
+        totalRecords.forEach(t => {
+            totalGroupCount += (t.TotalGroups || 0);
+        });
+
+        if (totalGroupCount === 0) {
+            totalGroupCount = allGroups.length;
+        }
+    } else {
+        totalGroupCount = allGroups.length;
     }
+
+    const mddTimeLines = [];
+    const mddValueLines = [];
+    let totalMddSum = 0;
+    let hasMdd = false;
+
+    totalRecords.forEach((t, index) => {
+        const logLabel = t.sourceFileName ? t.sourceFileName : `로그 ${index + 1}`;
+
+        const mddTime = t.mdd_time || "-";
+        const mddValue = typeof t.mdd_value === "number" && !isNaN(t.mdd_value)
+            ? t.mdd_value
+            : "";
+
+        mddTimeLines.push(`${index + 1}. ${logLabel} : ${mddTime}`);
+        mddValueLines.push(`${index + 1}. ${logLabel} : ${mddValue}`);
+
+        if (typeof t.mdd_value === "number" && !isNaN(t.mdd_value)) {
+            totalMddSum += t.mdd_value;
+            hasMdd = true;
+        }
+    });
+
+    return {
+        totalGroupCount,
+        minStartDate,
+        maxEndDate,
+        sumProfit,
+        sumLossAmount,
+        sumFee,
+        sumRealized,
+        sumUnrealized,
+        sumNetProfit,
+        sumWinCount,
+        sumLossCount,
+        totalWinRate: calculateWinRate(sumWinCount, sumLossCount),
+        logMddTimes: mddTimeLines.join("\n"),
+        logMddValues: mddValueLines.join("\n"),
+        totalMddSum: hasMdd ? Number(totalMddSum.toFixed(2)) : ""
+    };
+}
 
     function downloadGroup(groupKey, groupLabel) {
-        const fileData = groupFiles[groupKey];
-        if (!fileData || fileData.length === 0) return;
+    const fileData = groupFiles[groupKey];
+    if (!fileData || fileData.length === 0) return;
 
-        let allGroups = [];
-        let totalRecords = [];
-        
-        fileData.forEach(file => {
-            if (file.data.groups) {
-                allGroups = allGroups.concat(file.data.groups);
-            }
+    let allGroups = [];
+    let totalRecords = [];
+    
+    fileData.forEach(file => {
+        if (file.data.groups) {
+            allGroups = allGroups.concat(file.data.groups);
+        }
 
-            if (file.data.total) {
-                totalRecords.push(file.data.total);
-            }
-        });
+        if (file.data.total) {
+            totalRecords.push({
+                ...file.data.total,
+                sourceFileName: file.fileName
+            });
+        }
+    });
 
-        allGroups.sort((a, b) => (a.GroupName || "").localeCompare((b.GroupName || "")));
+    allGroups.sort((a, b) => (a.GroupName || "").localeCompare((b.GroupName || "")));
 
-        const topSummary = buildTopSummary(totalRecords, allGroups);
+    const topSummary = buildTopSummary(totalRecords, allGroups);
 
-        const totalHeaders = [
-            "전체 그룹 수",
-            "시작일",
-            "종료일",
-            "총익절금액",
-            "총손절금액",
-            "총수수료",
-            "총확정손익금",
-            "총미실현손익",
-            "총순이익",
-            "총익절횟수",
-            "총손절횟수",
-            "전체승률",
-            "MDD 값",
-            "MDD 시기"
-        ];
-        
-        const totalRow = [
-            topSummary.totalGroupCount,
-            topSummary.minStartDate,
-            topSummary.maxEndDate,
-            topSummary.sumProfit,
-            topSummary.sumLossAmount,
-            topSummary.sumFee,
-            topSummary.sumRealized,
-            topSummary.sumUnrealized,
-            topSummary.sumNetProfit,
-            topSummary.sumWinCount,
-            topSummary.sumLossCount,
-            topSummary.totalWinRate,
-            topSummary.mddValue,
-            topSummary.mddTime
-        ];
+    const totalHeaders = [
+        "전체 그룹 수",
+        "시작일",
+        "종료일",
+        "총익절금액",
+        "총손절금액",
+        "총수수료",
+        "총확정손익금",
+        "총미실현손익",
+        "총순이익",
+        "총익절횟수",
+        "총손절횟수",
+        "전체승률",
+        "로그별 MDD 시기",
+        "로그별 MDD 값",
+        "전체 MDD 합"
+    ];
+    
+    const totalRow = [
+        topSummary.totalGroupCount,
+        topSummary.minStartDate,
+        topSummary.maxEndDate,
+        topSummary.sumProfit,
+        topSummary.sumLossAmount,
+        topSummary.sumFee,
+        topSummary.sumRealized,
+        topSummary.sumUnrealized,
+        topSummary.sumNetProfit,
+        topSummary.sumWinCount,
+        topSummary.sumLossCount,
+        topSummary.totalWinRate,
+        topSummary.logMddTimes,
+        topSummary.logMddValues,
+        topSummary.totalMddSum
+    ];
 
-        const groupHeaders = [
-            "Group Name",
-            "시작일",
-            "종료일",
-            "익절금액",
-            "손절금액",
-            "수수료",
-            "확정손익금",
-            "미실현손익",
-            "순이익",
-            "익절횟수",
-            "손절횟수",
-            "승률",
-            "MDD 값",
-            "MDD 시기"
-        ];
-        
-        let wsData = [totalHeaders, totalRow, [], [], groupHeaders];
+    const groupHeaders = [
+        "Group Name",
+        "시작일",
+        "종료일",
+        "익절금액",
+        "손절금액",
+        "수수료",
+        "확정손익금",
+        "미실현손익",
+        "순이익",
+        "익절횟수",
+        "손절횟수",
+        "승률",
+        "로그별 MDD 시기",
+        "로그별 MDD 값",
+        "전체 MDD 합"
+    ];
+    
+    let wsData = [totalHeaders, totalRow, [], [], groupHeaders];
 
-        allGroups.forEach(g => {
-            wsData.push([
-                g.GroupName,
-                g.StartDate,
-                g.EndDate,
-                g.raw_profit,
-                g.calc_loss_amount,
-                g.raw_fee,
-                g.calc_realized_pnl,
-                g.calc_unrealized_pnl,
-                g.calc_net_profit,
-                g.raw_win_count,
-                g.raw_loss_count,
-                g.calc_win_rate,
-                g.mdd_value,
-                g.mdd_time
-            ]);
-        });
+    allGroups.forEach(g => {
+        wsData.push([
+            g.GroupName,
+            g.StartDate,
+            g.EndDate,
+            g.raw_profit,
+            g.calc_loss_amount,
+            g.raw_fee,
+            g.calc_realized_pnl,
+            g.calc_unrealized_pnl,
+            g.calc_net_profit,
+            g.raw_win_count,
+            g.raw_loss_count,
+            g.calc_win_rate,
+            g.mdd_time,
+            g.mdd_value,
+            ""
+        ]);
+    });
 
-        const ws = XLSX.utils.aoa_to_sheet(wsData);
-        applyExcelStyle(ws, 0, 4);
+    const ws = XLSX.utils.aoa_to_sheet(wsData);
 
-        const wb = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(wb, ws, "Total_Result");
-        XLSX.writeFile(wb, `그룹${groupLabel}_통합결과.xlsx`);
-    }
+    const mddLineCount = topSummary.logMddTimes
+        ? topSummary.logMddTimes.split("\n").length
+        : 1;
+
+    ws['!rows'] = [];
+    ws['!rows'][1] = { hpt: Math.max(22, mddLineCount * 18) };
+
+    applyExcelStyle(ws, 0, 4);
+
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Total_Result");
+    XLSX.writeFile(wb, `그룹${groupLabel}_통합결과.xlsx`);
+}
 
     function downloadAllGroups() {
         const sortedGroups = Object.keys(groupFiles).sort((a, b) => {
